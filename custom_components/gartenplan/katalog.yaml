@@ -1,0 +1,1126 @@
+# Gartenplan - mitgelieferte Pflanzen und Aufgaben
+#
+# von / bis        Zeitfenster als MM-TT, ohne Jahreszahl. Den genauen Tag legt der Planer fest.
+# dauer            geschätzte Minuten, dient zum Verteilen auf die Tage
+# alle_tage        Wiederholung innerhalb des Fensters
+# bedingung        frostfrei: Aufgabe wartet, bis es tagsüber mild genug ist
+# ausloeser        Temperatur macht die Aufgabe fällig, spätestens am letzten Tag des Fensters
+#   nacht_unter    Außensensor oder Vorhersage der nächsten zwei Nächte erreicht den Wert
+#   naechte_ueber  sieben Nächte in Folge wärmer als der Wert
+#   tag_ueber      Tageshöchstwert erreicht den Wert
+#   quartier_unter Winterquartier zu kalt, Grenze je Pflanze (quartier_min)
+#   quartier_ueber Winterquartier zu warm
+# nur_ausloeser    ohne Temperaturereignis fällt die Aufgabe aus
+# gilt / pause     bei nur_ausloeser: Tage bis zum Verfallen / Tage bis zur nächsten Meldung
+# nach             Abstand in Tagen, gerechnet ab dem Abhaken der genannten Aufgabe
+# ort              gilt nur für Töpfe, die gerade draussen oder drinnen stehen
+# setzt            Abhaken stellt die Töpfe auf draussen oder drinnen
+
+gruppen:
+  topf: Töpfe und Kübel
+  beeren: Beeren
+  obst: Obstbäume
+  wein: Wein
+  rosen: Rosen und Kletterer
+  stauden: Gräser, Stauden, Kräuter
+  gehoelz: Gehölze
+  technik: Garten und Technik
+
+pflanzen:
+  # Töpfe, die im Winter umziehen. quartier_min: ab dieser Temperatur im
+  # Winterquartier wird es gefährlich. haus: überwintert besser im Haus als in der kalten Garage.
+  oleander: {name: Oleander, info: "Immergrüner Blütenstrauch, giftig. Hält kurz bis etwa −5 °C aus.", gruppe: topf, topf: true, umzug: true, quartier_min: -2}
+  oleander_popcorn: {name: "Oleander 'Evolution Pop Corn'", info: "Oleander-Sorte, Pflege wie der andere Oleander. Giftig.", gruppe: topf, topf: true, umzug: true, quartier_min: -2}
+  bougainvillea: {name: Bougainvillea, info: "Drillingsblume, farbige Hochblätter. Verträgt keinen Frost, wirft im Winter oft das Laub ab.", gruppe: topf, topf: true, umzug: true, quartier_min: 3}
+  eukalyptus: {name: Eukalyptus gunnii, info: "Mostgummi-Eukalyptus, silbriges Laub. Im Topf bis etwa −6 °C.", gruppe: topf, topf: true, umzug: true, quartier_min: -5}
+  washingtonia: {name: Washingtonia robusta, info: "Petticoat-Palme, schnell wachsende Fächerpalme. Verträgt kaum Frost.", gruppe: topf, topf: true, umzug: true, quartier_min: 1}
+  olive: {name: Olivenbaum, info: "Immergrün, hält kurz bis etwa −5 °C aus. Darf im Winter auch dunkler stehen.", gruppe: topf, topf: true, umzug: true, quartier_min: -3}
+  dattelpalme: {name: Kanarische Dattelpalme, info: "Fiederpalme mit spitzen Dornen am Blattansatz. Verträgt nur leichten Frost.", gruppe: topf, topf: true, umzug: true, quartier_min: 1}
+  hanfpalme: {name: Hanfpalme, info: "Trachycarpus, die robusteste Palme der Liste. Im Topf erfriert zuerst der Ballen.", gruppe: topf, topf: true, umzug: true, quartier_min: -6}
+  zitrone: {name: Zitronenstämmchen, info: "Zitrusbaum, frostempfindlich. Braucht im Winter Licht, je dunkler, desto kühler.", gruppe: topf, topf: true, umzug: true, quartier_min: 2}
+  limette: {name: Limettenstamm, info: "Echte Limette, die wärmebedürftigste Pflanze der Liste. Im Winter am besten 10 bis 15 °C.", gruppe: topf, topf: true, umzug: true, haus: true, quartier_min: 6}
+  palmfarn: {name: Japanischer Palmfarn, info: "Cycas, keine echte Palme. Giftig, auch für Hund und Katze. Im Winter am besten 10 bis 15 °C.", gruppe: topf, topf: true, umzug: true, haus: true, quartier_min: 3}
+  # Rosen und Kletterer
+  kletterhortensie: {name: Kletterhortensie, info: "Hydrangea petiolaris, weiße Blütenteller im Juni. Winterhart, steht im Kübel.", gruppe: rosen, topf: true}
+  rose_awakening: {name: "Kletterrose 'Awakening'", info: "Zartrosa, stark gefüllt, öfterblühend. Eine Mutation der Rose 'New Dawn'.", gruppe: rosen, topf: true}
+  rose_florentina: {name: "Kletterrose 'Florentina'", info: "Rot, gefüllt, öfterblühend. Aus der Reihe Klettermaxe von Kordes.", gruppe: rosen, topf: true}
+  rose_ghislaine: {name: "Strauchrose 'Ghislaine de Féligonde'", info: "Rambler, blüht gelb-apricot in Büscheln, fast stachellos. Blüht vor allem am alten Holz.", gruppe: rosen}
+  clematis_pompeii: {name: "Clematis 'Pompeii'", info: "Kompakte Waldrebe, hellrosa, blüht am neuen Trieb. Schnittgruppe 3, also stark schneiden.", gruppe: rosen}
+  clematis_montana: {name: "Clematis montana 'Rubens'", info: "Berg-Waldrebe, rosa Blüte im Mai am Vorjahrestrieb. Nur nach der Blüte schneiden.", gruppe: rosen}
+  # Beeren
+  brombeere: {name: "Brombeere 'Asterina'", info: "Dornenlos, große süße Früchte ab August. Trägt an den Ruten vom Vorjahr.", gruppe: beeren}
+  h_glen_ample: {name: "Sommerhimbeere 'Glen Ample'", info: "Rot, groß, stachellos, Ernte Juli bis August. Trägt an den Ruten vom Vorjahr, deshalb nie alles abschneiden.", gruppe: beeren}
+  h_sugana: {name: "Twotimer-Himbeere 'Sugana'", info: "Rot, trägt zweimal: im Herbst an der Triebspitze und im nächsten Sommer weiter unten an derselben Rute.", gruppe: beeren}
+  h_erntesegen: {name: "Herbsthimbeere 'Erntesegen'", info: "Rot, groß, Ernte August bis Oktober. Trägt am neuen Trieb, im Winter alles ab.", gruppe: beeren}
+  h_regina: {name: "Herbsthimbeere 'Regina'", info: "Dunkelrot und süß, Ernte ab August. Trägt am neuen Trieb, im Winter alles ab.", gruppe: beeren}
+  h_aroma_queen: {name: "Herbsthimbeere 'Aroma-Queen'", info: "Rot, sehr groß, Waldhimbeer-Aroma, Ernte ab Mitte August. Im Winter alles ab.", gruppe: beeren}
+  h_goldkind: {name: "Herbsthimbeere 'Goldkind'", info: "Gelb und mild-süß, Ernte ab Mitte August. Im Winter alles ab.", gruppe: beeren}
+  h_autumn_bliss: {name: "Herbsthimbeere 'Autumn Bliss'", info: "Rot, eine der frühesten Herbstsorten, Ernte ab August. Im Winter alles ab.", gruppe: beeren}
+  j_jonkheer: {name: "Rote Johannisbeere 'Jonkheer van Tets'", info: "Frühe Sorte, reif Ende Juni bis Anfang Juli.", gruppe: beeren}
+  j_rovada: {name: "Rote Johannisbeere 'Rovada'", info: "Späte Sorte mit langen Trauben, reif ab Mitte Juli, hält sich lange am Strauch.", gruppe: beeren}
+  b_duke: {name: "Blaubeere 'Duke'", info: "Kultur-Heidelbeere, früh, große feste Beeren ab Ende Juni.", gruppe: beeren}
+  b_reka: {name: "Blaubeere 'Reka'", info: "Kultur-Heidelbeere, früh, robust und mit weniger saurem Boden zufrieden.", gruppe: beeren}
+  b_puenktchen: {name: "Blaubeere 'Pünktchen'", info: "Heidelbeere. Zu dieser Sorte gibt es kaum Angaben, sie wird hier wie 'Duke' gepflegt.", gruppe: beeren}
+  # Obst
+  apfel: {name: "Apfelbaum 'Gravensteiner'", info: "Alte Tafelsorte, reif Ende August bis Anfang September. Triploid, braucht eine zweite Apfelsorte als Befruchter in der Nähe. Anfällig für Schorf und Mehltau.", gruppe: obst}
+  kirsche: {name: "Sauerkirsche 'Maynard'", info: "Zwerg-Sauerkirsche, reif Juni bis Juli.", gruppe: obst}
+  p_amsden: {name: "Pfirsich 'Amsden'", info: "Sehr frühe Sorte, reif im Juli, weniger anfällig für die Kräuselkrankheit.", gruppe: obst}
+  p_bonanza: {name: "Zwergpfirsich 'Bonanza'", info: "Bleibt etwa 1,5 m klein, wächst sehr dicht. Nur auslichten.", gruppe: obst}
+  nektarine: {name: "Nektarine 'Flavortop'", info: "Gelbfleischig, steinlösend, reif etwa Anfang bis Mitte August. Anfällig für die Kräuselkrankheit.", gruppe: obst}
+  aprikose: {name: "Zwerg-Aprikose 'Compacta'", info: "Kompakter Wuchs, blüht sehr früh und erfriert deshalb am leichtesten.", gruppe: obst}
+  feige: {name: "Feige 'All Year Hector'", info: "Kompakte Fruchtfeige, Ernte Juni bis Oktober. Winterhart bis etwa −10 °C, steht im Beet.", gruppe: obst}
+  # Wein
+  w_osella: {name: "Tafeltraube 'Osella'", info: "Blau, früh, reif ab Mitte August. Wenig anfällig für Mehltau.", gruppe: wein}
+  w_esther: {name: "Tafeltraube 'Königliche Esther'", info: "Blau, frühe Sorte mit kurzem Erntefenster, zieht Wespen an.", gruppe: wein}
+  w_garant: {name: "Tafeltraube 'Garant'", info: "Grün-gelb, reif Ende August bis Ende September. Pilzwiderstandsfähig.", gruppe: wein}
+  w_muscat: {name: "Tafeltraube 'Muscat bleu'", info: "Blau mit Muskatgeschmack, reif im September, langes Erntefenster.", gruppe: wein}
+  w_nelly: {name: "Tafeltraube 'Nelly'", info: "Helle Tafeltraube.", gruppe: wein}
+  w_bianca: {name: "Weinrebe 'Bianca'", info: "Weiß, pilzwiderstandsfähig, für Wein und als Tafeltraube.", gruppe: wein}
+  w_regent: {name: "Weinrebe 'Regent'", info: "Rotweinsorte, pilzwiderstandsfähig, reif ab Ende September.", gruppe: wein}
+  # Gräser, Stauden, Kräuter
+  pennisetum: {name: "Lampenputzergras 'Hameln'", info: "Ziergras, etwa 60 cm. Im Spätwinter abschneiden.", gruppe: stauden}
+  chinaschilf: {name: "Chinaschilf 'Gracillimus'", info: "Hohes, feines Ziergras. Im Spätwinter abschneiden.", gruppe: stauden}
+  stipa_pony: {name: "Federgras 'Pony Tails'", info: "Zartes Haargras (Stipa). Nicht abschneiden, nur auskämmen.", gruppe: stauden}
+  federgras: {name: Federgras (Stipa), info: "Trockenheitsliebendes Ziergras. Nur auskämmen, nicht düngen.", gruppe: stauden}
+  avenella: {name: Drahtschmiele, info: "Avenella flexuosa, wintergrünes Gras für magere, saure Böden.", gruppe: stauden}
+  zierlauch: {name: "Zierlauch 'Millenium'", info: "Staude mit rosa Kugelblüten im Hochsommer, sät sich kaum aus.", gruppe: stauden}
+  steinaster: {name: "Steinaster 'Snowflurry'", info: "Kriechende Myrten-Aster, weißer Blütenteppich im Herbst.", gruppe: stauden}
+  blaukissen: {name: "Blaukissen 'Cascade Blue'", info: "Polsterstaude, blüht April bis Mai.", gruppe: stauden}
+  steppensalbei: {name: Steppensalbei, info: "Salvia nemorosa, Zierstaude. Blüht nach dem Rückschnitt ein zweites Mal.", gruppe: stauden}
+  salbei: {name: Echter Salbei, info: "Salvia officinalis, das Küchenkraut. Verholzt unten.", gruppe: stauden}
+  lavendel: {name: Lavendel, info: "Lavandula angustifolia, winterhart. Nie ins alte Holz schneiden.", gruppe: stauden}
+  rosmarin: {name: "Hängerosmarin 'Capri'", info: "Überhängender Rosmarin, nur bedingt winterhart.", gruppe: stauden}
+  zitronenthymian: {name: Zitronenthymian, info: "Würzkraut mit Zitronenduft.", gruppe: stauden}
+  thymian_albiflorus: {name: "Thymian 'Albiflorus'", info: "Weiß blühender, trittfester Teppichthymian.", gruppe: stauden}
+  thymian_praecox: {name: Kriechender Thymian, info: "Thymus praecox, flacher Bodendecker.", gruppe: stauden}
+  # Gehölze
+  kiefer_benjamin: {name: "Bergkiefer 'Benjamin'", info: "Zwergkiefer mit rundem, dichtem Wuchs.", gruppe: gehoelz}
+  kiefer_humpy: {name: "Bergkiefer 'Humpy'", info: "Zwergkiefer, wächst sehr langsam und kissenförmig.", gruppe: gehoelz}
+  zypresse: {name: Säulenzypresse, info: "Cupressus sempervirens, die Toskana-Zypresse. Jung empfindlich gegen Frost und Wintersonne.", gruppe: gehoelz}
+  steinlinde: {name: Steinlinde, info: "Phillyrea angustifolia, immergrün, sieht einer Olive ähnlich.", gruppe: gehoelz}
+  birne: {name: Weidenblättrige Birne, info: "Pyrus salicifolia 'Pendula', silbriger Zierbaum mit hängenden Zweigen.", gruppe: gehoelz}
+  oelweide: {name: Ölweide, info: "Elaeagnus × ebbingei, wintergrüner Strauch, sehr schnittverträglich.", gruppe: gehoelz}
+  eisenholz: {name: Eisenholzbaum, info: "Parrotia persica, leuchtende Herbstfärbung. Braucht kaum Schnitt.", gruppe: gehoelz}
+  steineiche: {name: Steineiche, info: "Quercus ilex, immergrüne Eiche. Jung vor strengem Frost schützen.", gruppe: gehoelz}
+  lagerstroemie: {name: Lagerströmie, info: "Lagerstroemia indica, Kreppmyrte. Blüht im Spätsommer am neuen Holz.", gruppe: gehoelz}
+
+aufgaben:
+  # ---------------------------------------------------------------- wiederkehrend
+  - id: winterquartier_giessen
+    titel: Winterquartier - Ballen prüfen und gießen
+    gruppe: topf
+    art: Gießen
+    pflanzen: [oleander, oleander_popcorn, bougainvillea, eukalyptus, washingtonia, olive, dattelpalme, zitrone, limette, palmfarn, hanfpalme]
+    von: "11-01"
+    bis: "04-15"
+    alle_tage: 10
+    dauer: 20
+    bedingung: {frostfrei: true}
+    ort: drinnen
+    wie: Finger in die Erde. Nur gießen, wenn der Ballen trocken ist, dann durchdringend und an einem milden Vormittag. In der kalten Garage brauchen die Pflanzen wenig, der Palmfarn fast nichts, der Eukalyptus darf nie ganz austrocknen. Gleich nach Schildläusen schauen und Falllaub entfernen.
+  - id: immergruene_wintergiessen
+    titel: Immergrüne draußen gießen
+    gruppe: gehoelz
+    art: Gießen
+    pflanzen: [zypresse, steineiche, steinlinde, oelweide, kiefer_benjamin, kiefer_humpy, rosmarin, hanfpalme, kletterhortensie, rose_awakening, rose_florentina, eukalyptus]
+    von: "12-01"
+    bis: "02-28"
+    alle_tage: 21
+    dauer: 20
+    bedingung: {frostfrei: true}
+    ort: draussen
+    wie: Immergrüne vertrocknen im Winter eher, als dass sie erfrieren. An frostfreien Tagen gießen, wenn es länger nicht geregnet hat. Die Töpfe draußen gleich mit prüfen.
+  - id: kuebel_fluessigduenger
+    titel: Kübel flüssig düngen
+    gruppe: topf
+    art: Düngen
+    pflanzen: [oleander, oleander_popcorn, bougainvillea, zitrone, limette, washingtonia, dattelpalme, hanfpalme, palmfarn]
+    von: "05-08"
+    bis: "08-10"
+    alle_tage: 14
+    dauer: 15
+    ort: draussen
+    wie: Oleander, Bougainvillea und Zitrus sind Starkzehrer. Zitrusdünger für Zitrone und Limette, Palmen halbe Dosis. Nur auf feuchte Erde geben, Menge nach Packung.
+  - id: schaedlinge
+    titel: Schädlingsrunde
+    gruppe: technik
+    art: Kontrolle
+    pflanzen: [rose_awakening, rose_florentina, rose_ghislaine, j_jonkheer, j_rovada, oleander, oleander_popcorn, zitrone, limette, kirsche, apfel]
+    von: "04-20"
+    bis: "09-10"
+    alle_tage: 21
+    dauer: 15
+    wie: Blattunterseiten und Triebspitzen ansehen. Blattläuse mit Wasser abspritzen, Schildläuse abreiben. Rosenblätter mit Sternrußtau abzupfen, mehlige Triebspitzen am Apfelbaum abschneiden. Beides in den Restmüll.
+  - id: rosen_putzen
+    titel: Verblühte Rosen ausschneiden
+    gruppe: rosen
+    art: Schnitt
+    pflanzen: [rose_awakening, rose_florentina, rose_ghislaine]
+    von: "06-12"
+    bis: "09-05"
+    alle_tage: 14
+    dauer: 15
+    wie: Verblühtes bis zum ersten voll entwickelten Blatt zurücknehmen, das fördert die Nachblüte. Ab Mitte September stehen lassen.
+  - id: bewaesserung_check
+    titel: Bewässerung prüfen
+    gruppe: technik
+    art: Gießen
+    pflanzen: [b_duke, b_puenktchen, b_reka, brombeere, j_jonkheer, j_rovada, kletterhortensie, eukalyptus, olive]
+    von: "05-03"
+    bis: "09-25"
+    alle_tage: 21
+    dauer: 15
+    wie: Kreise Beeren und Topfpflanzen laufen lassen und jeden Tropfer ansehen. Blaubeeren wollen kalkarmes Wasser - läuft die Anlage länger mit Leitungswasser, lieber mit Regenwasser aus der Kanne nachhelfen.
+
+  # ---------------------------------------------------------------- Januar
+  - id: winterschutz_kontrolle
+    titel: Winterschutz kontrollieren
+    gruppe: technik
+    art: Winterschutz
+    pflanzen: [feige, lagerstroemie, rosmarin, zypresse, hanfpalme, rose_awakening, rose_florentina, kletterhortensie, chinaschilf, pennisetum]
+    von: "01-04"
+    bis: "01-20"
+    dauer: 20
+    wie: Sitzt das Vlies noch, sind die Töpfe rundum isoliert, sind die Gräser zusammengebunden? Nassen Schnee von Zypresse und Kiefern schütteln.
+  - id: werkzeug
+    titel: Scheren schärfen, Vorrat auffüllen
+    gruppe: technik
+    art: Vorbereitung
+    pflanzen: []
+    von: "01-05"
+    bis: "01-31"
+    dauer: 45
+    wie: Schere und Säge reinigen, schärfen und desinfizieren. Besorgen - Beeren-, Rosen-, Rhododendron-, Zitrus- und Kübeldünger, Bindematerial, Vlies.
+  - id: fruchtmumien
+    titel: Fruchtmumien und krankes Holz entfernen
+    gruppe: obst
+    art: Kontrolle
+    pflanzen: [kirsche, p_bonanza, p_amsden, aprikose, nektarine, apfel]
+    von: "01-08"
+    bis: "01-31"
+    dauer: 25
+    wie: Eingetrocknete Früchte und abgestorbene Triebspitzen sind Pilzquellen. Ausschneiden und in den Restmüll, nicht auf den Kompost.
+  - id: blaubeeren_schnitt
+    titel: Blaubeeren auslichten
+    gruppe: beeren
+    art: Schnitt
+    pflanzen: [b_duke, b_puenktchen, b_reka]
+    von: "01-15"
+    bis: "02-25"
+    dauer: 40
+    bedingung: {frostfrei: true}
+    wie: Erst ab etwa dem vierten Standjahr nötig. Dann jährlich ein bis zwei der ältesten Triebe bodennah heraus. Junge Triebe nicht einkürzen, sie tragen an den Spitzen.
+  - id: apfel_schnitt
+    titel: Apfelbaum 'Gravensteiner' auslichten
+    gruppe: obst
+    art: Schnitt
+    pflanzen: [apfel]
+    von: "01-20"
+    bis: "03-05"
+    dauer: 60
+    bedingung: {frostfrei: true}
+    wie: Steile, kreuzende und nach innen wachsende Triebe ganz herausnehmen, damit Licht und Luft in die Krone kommen. Das beugt Schorf vor. Zurückhaltend bleiben, der Gravensteiner wächst stark und antwortet auf viel Schnitt mit noch mehr Trieben.
+  - id: kraeusel_1
+    titel: Kräuselkrankheit - erste Behandlung
+    gruppe: obst
+    art: Pflanzenschutz
+    pflanzen: [p_amsden, p_bonanza, nektarine]
+    von: "01-20"
+    bis: "02-15"
+    dauer: 25
+    ausloeser: {tag_ueber: 10}
+    wie: Entscheidend ist das Knospenschwellen, später wirkt nichts mehr. Nur Mittel verwenden, die für Pfirsich im Hausgarten zugelassen sind, oder ein Pflanzenstärkungsmittel. Trockenen, windstillen Tag wählen.
+
+  # ---------------------------------------------------------------- Februar
+  - id: ziergehoelze_auslichten
+    titel: Zierbirne und Eisenholzbaum auslichten
+    gruppe: gehoelz
+    art: Schnitt
+    pflanzen: [birne, eisenholz]
+    von: "02-01"
+    bis: "02-25"
+    dauer: 40
+    bedingung: {frostfrei: true}
+    wie: Nur totes, kreuzendes und nach innen wachsendes Holz. Der Eisenholzbaum braucht sonst keinen Schnitt.
+  - id: herbsthimbeeren_schnitt
+    titel: Herbsthimbeeren bodennah abschneiden
+    gruppe: beeren
+    art: Schnitt
+    pflanzen: [h_erntesegen, h_regina, h_aroma_queen, h_goldkind, h_autumn_bliss]
+    von: "02-05"
+    bis: "02-28"
+    dauer: 50
+    bedingung: {frostfrei: true}
+    wie: Alle Ruten knapp über dem Boden ab, sie tragen am neuen Trieb. Vorsicht - gilt nur für diese fünf Sorten, nicht für die Sommerhimbeere 'Glen Ample' und den Twotimer 'Sugana'.
+  - id: sommerhimbeeren_ordnen
+    titel: "Sommerhimbeere 'Glen Ample' und Twotimer 'Sugana' ordnen"
+    gruppe: beeren
+    art: Schnitt
+    pflanzen: [h_glen_ample, h_sugana]
+    von: "02-08"
+    bis: "03-10"
+    dauer: 30
+    bedingung: {frostfrei: true}
+    wie: Hier hängt die Sommerernte dran. 'Glen Ample' auf 8 bis 10 kräftige Ruten je Meter auslichten und anbinden. Bei 'Sugana' nur den oberen Teil kappen, der im Herbst schon getragen hat.
+  - id: reben_schnitt_1
+    titel: Reben schneiden, Teil 1
+    gruppe: wein
+    art: Schnitt
+    pflanzen: [w_esther, w_garant, w_nelly, w_muscat]
+    von: "02-10"
+    bis: "03-05"
+    dauer: 90
+    bedingung: {frostfrei: true}
+    wie: Vorjahrestriebe auf Zapfen mit 2 Augen zurück, etwa 2 cm über dem Auge schneiden. Bis Mitte März fertig sein, danach bluten die Reben stark.
+  - id: reben_schnitt_2
+    titel: Reben schneiden, Teil 2
+    gruppe: wein
+    art: Schnitt
+    pflanzen: [w_bianca, w_osella, w_regent]
+    von: "02-17"
+    bis: "03-15"
+    dauer: 75
+    bedingung: {frostfrei: true}
+    wie: Wie Teil 1. Danach die Gerüsttriebe neu anbinden.
+  - id: kraeusel_2
+    titel: Kräuselkrankheit - zweite Behandlung
+    gruppe: obst
+    art: Pflanzenschutz
+    pflanzen: [p_amsden, p_bonanza, nektarine]
+    von: "03-01"
+    bis: "03-08"
+    dauer: 25
+    nach: {aufgabe: kraeusel_1, tage: 14}
+    wie: Zwei bis drei Wochen nach der ersten Behandlung wiederholen, je nach Regen und Temperatur. Das Datum rückt mit, sobald die erste abgehakt ist.
+  - id: clematis_pompeii_schnitt
+    titel: Clematis 'Pompeii' stark zurückschneiden
+    gruppe: rosen
+    art: Schnitt
+    pflanzen: [clematis_pompeii]
+    von: "02-15"
+    bis: "03-12"
+    dauer: 15
+    bedingung: {frostfrei: true}
+    wie: Schnittgruppe 3, blüht am neuen Trieb. Auf 20 bis 40 cm über einem kräftigen Knospenpaar kürzen. Die Montana jetzt nicht anfassen.
+  - id: brombeere_schnitt
+    titel: Brombeere - alte Ruten heraus
+    gruppe: beeren
+    art: Schnitt
+    pflanzen: [brombeere]
+    von: "02-20"
+    bis: "03-15"
+    dauer: 30
+    bedingung: {frostfrei: true}
+    wie: Ruten, die letztes Jahr getragen haben, bodennah weg. Vier bis sechs kräftige neue Ruten am Draht verteilen, Seitentriebe auf 2 bis 3 Knospen kürzen.
+  - id: graeser_schnitt
+    titel: Chinaschilf und Lampenputzergras abschneiden
+    gruppe: stauden
+    art: Schnitt
+    pflanzen: [chinaschilf, pennisetum]
+    von: "02-20"
+    bis: "03-15"
+    dauer: 30
+    wie: Eine Handbreit über dem Boden, bevor das neue Grün kommt. Handschuhe an, die Blätter des Chinaschilfs sind scharf.
+  - id: kuebel_schnitt
+    titel: Kübelpflanzen im Quartier schneiden
+    gruppe: topf
+    art: Schnitt
+    pflanzen: [bougainvillea, eukalyptus, olive, zitrone, limette]
+    von: "02-20"
+    bis: "03-10"
+    dauer: 45
+    wie: Bougainvillea und Eukalyptus kräftig, Olive und Zitrus nur in Form. Oleander nicht komplett schneiden, die Blütenansätze sitzen schon an den Triebenden.
+
+  # ---------------------------------------------------------------- März
+  - id: stauden_abraeumen
+    titel: Stauden bodennah abräumen
+    gruppe: stauden
+    art: Schnitt
+    pflanzen: [zierlauch, steinaster, steppensalbei]
+    von: "03-01"
+    bis: "03-20"
+    dauer: 25
+    wie: Altes Laub und Stängel ab, sobald sich unten neues Grün zeigt.
+  - id: graeser_kaemmen
+    titel: Federgräser auskämmen
+    gruppe: stauden
+    art: Pflege
+    pflanzen: [stipa_pony, federgras, avenella]
+    von: "03-10"
+    bis: "03-31"
+    dauer: 20
+    wie: Nicht abschneiden. Mit der Hand oder einem groben Kamm die toten Halme herausziehen.
+  - id: beeren_duengen
+    titel: Himbeeren, Brombeere, Johannisbeeren düngen
+    gruppe: beeren
+    art: Düngen
+    pflanzen: [brombeere, h_sugana, h_erntesegen, h_regina, h_glen_ample, h_aroma_queen, h_goldkind, h_autumn_bliss, j_jonkheer, j_rovada]
+    von: "03-10"
+    bis: "03-31"
+    dauer: 35
+    wie: Beerendünger oder reifen Kompost flach auflegen, nicht einhacken (Flachwurzler). Danach mulchen.
+  - id: obst_wein_duengen
+    titel: Obstbäume, Feige und Reben düngen
+    gruppe: obst
+    art: Düngen
+    pflanzen: [kirsche, p_bonanza, p_amsden, aprikose, nektarine, feige, w_esther, w_garant, w_nelly, w_muscat, w_bianca, w_osella, w_regent, apfel]
+    von: "03-12"
+    bis: "04-08"
+    dauer: 45
+    wie: Kompost oder organischer Obstdünger im Bereich der Kronentraufe. Reben nur auf magerem Boden düngen, sonst treiben sie vor allem Laub.
+  - id: kuebel_raus_1
+    titel: Eukalyptus und Hanfpalme nach draußen
+    gruppe: topf
+    art: Winterquartier
+    pflanzen: [eukalyptus, hanfpalme]
+    von: "03-10"
+    bis: "04-05"
+    dauer: 30
+    ausloeser: {naechte_ueber: 0}
+    ort: drinnen
+    setzt: draussen
+    wie: Topfisolierung und Vlies abnehmen, erst zwei Wochen in den Halbschatten.
+  - id: umtopfen_1
+    titel: Umtopfen, Teil 1
+    gruppe: topf
+    art: Umtopfen
+    pflanzen: [oleander, oleander_popcorn, olive, zitrone, limette]
+    von: "03-08"
+    bis: "04-03"
+    dauer: 90
+    wie: Nur wenn der Topf durchwurzelt ist, sonst die oberen 5 cm Erde tauschen. Strukturstabile Kübelpflanzenerde mit Drainage. Handschuhe an - Oleander ist in allen Teilen giftig.
+  - id: umtopfen_2
+    titel: Umtopfen, Teil 2
+    gruppe: topf
+    art: Umtopfen
+    pflanzen: [washingtonia, dattelpalme, hanfpalme, palmfarn, bougainvillea, eukalyptus]
+    von: "03-15"
+    bis: "04-17"
+    dauer: 90
+    wie: Palmen in hohe Töpfe, Wurzeln nicht beschneiden. Der Palmfarn ist giftig, auch für Hund und Katze - Reste gleich entsorgen.
+  - id: rosen_schnitt
+    titel: Rosen schneiden
+    gruppe: rosen
+    art: Schnitt
+    pflanzen: [rose_awakening, rose_florentina, rose_ghislaine]
+    von: "03-15"
+    bis: "04-05"
+    dauer: 50
+    bedingung: {frostfrei: true}
+    wie: Zur Forsythienblüte. Bei den Kletterrosen Haupttriebe behalten und Seitentriebe auf 3 bis 5 Augen kürzen. Die Strauchrose 'Ghislaine' nur auslichten, sie blüht vor allem am alten Holz.
+  - id: lagerstroemie_schnitt
+    titel: Lagerströmie zurückschneiden
+    gruppe: gehoelz
+    art: Schnitt
+    pflanzen: [lagerstroemie]
+    von: "03-15"
+    bis: "04-12"
+    dauer: 20
+    bedingung: {frostfrei: true}
+    wie: Triebe des Vorjahres auf 2 bis 4 Augen kürzen, sie blüht am neuen Holz. Keine Sorge, sie treibt erst sehr spät aus, oft im Mai.
+  - id: winterschutz_ab
+    titel: Winterschutz im Beet abnehmen
+    gruppe: technik
+    art: Winterschutz
+    pflanzen: [feige, lagerstroemie, rosmarin, zypresse, steinlinde, rose_ghislaine]
+    von: "03-18"
+    bis: "04-12"
+    dauer: 25
+    ausloeser: {naechte_ueber: -2}
+    wie: An einem bedeckten Tag, damit nichts verbrennt. Angehäufelte Rosen wieder freilegen. Vlies griffbereit lassen.
+  - id: blaubeeren_duengen
+    titel: Blaubeeren sauer düngen und mulchen
+    gruppe: beeren
+    art: Düngen
+    pflanzen: [b_duke, b_puenktchen, b_reka]
+    von: "03-20"
+    bis: "04-10"
+    dauer: 25
+    wie: Rhododendron- oder Heidelbeerdünger, kein Kompost und kein Kalk. Mit Rindenmulch oder Nadelstreu abdecken.
+  - id: halbstraeucher_schnitt
+    titel: Lavendel und Salbei zurückschneiden
+    gruppe: stauden
+    art: Schnitt
+    pflanzen: [lavendel, salbei]
+    von: "03-20"
+    bis: "04-15"
+    dauer: 30
+    bedingung: {frostfrei: true}
+    wie: Lavendel um die Hälfte bis zwei Drittel, Salbei um etwa ein Drittel. Immer einen Rest grüner Triebe stehen lassen, aus altem Holz treiben beide schlecht aus.
+  - id: bewaesserung_start
+    titel: Bewässerung in Betrieb nehmen
+    gruppe: technik
+    art: Gießen
+    pflanzen: []
+    von: "03-25"
+    bis: "04-20"
+    dauer: 60
+    ausloeser: {naechte_ueber: 1}
+    wie: Pumpen einsetzen, Ventile und Schläuche auf Frostschäden prüfen, Filter reinigen, Kreise Beeren und Topfpflanzen je einmal laufen lassen.
+  - id: spaetfrost
+    titel: Spätfrost - Blüten und Austrieb abdecken
+    gruppe: obst
+    art: Winterschutz
+    pflanzen: [aprikose, p_amsden, p_bonanza, nektarine, kirsche, feige, w_esther, w_garant, w_nelly, w_muscat, w_bianca, w_osella, w_regent, apfel]
+    von: "03-05"
+    bis: "05-20"
+    dauer: 20
+    ausloeser: {nacht_unter: 0}
+    nur_ausloeser: true
+    gilt: 1
+    pause: 1
+    wie: Vlies vor Sonnenuntergang überwerfen und morgens wieder abnehmen, damit die Bienen drankommen. Die Aprikose blüht zuerst und ist am stärksten gefährdet, auch der Gravensteiner blüht früh. Austreibende Reben nicht vergessen.
+
+  # ---------------------------------------------------------------- April
+  - id: rosen_duengen_1
+    titel: Rosen düngen, erste Gabe
+    gruppe: rosen
+    art: Düngen
+    pflanzen: [rose_awakening, rose_florentina, rose_ghislaine]
+    von: "04-01"
+    bis: "04-20"
+    dauer: 15
+    wie: Rosendünger flach einarbeiten und angießen.
+  - id: kuebel_raus_2
+    titel: Oleander und Olive nach draußen
+    gruppe: topf
+    art: Winterquartier
+    pflanzen: [oleander, oleander_popcorn, olive]
+    von: "04-01"
+    bis: "04-30"
+    dauer: 30
+    ausloeser: {naechte_ueber: 2}
+    ort: drinnen
+    setzt: draussen
+    wie: Zwei Wochen halbschattig stellen, sonst gibt es Sonnenbrand auf den Blättern.
+  - id: clematis_duengen
+    titel: Clematis und Kletterhortensie düngen
+    gruppe: rosen
+    art: Düngen
+    pflanzen: [clematis_pompeii, clematis_montana, kletterhortensie]
+    von: "04-05"
+    bis: "04-25"
+    dauer: 20
+    wie: Clematisdünger oder Kompost, neue Triebe anbinden. Fuß der Clematis schattig halten. Hortensie mit Rhododendron- oder Hortensiendünger.
+  - id: gehoelze_duengen
+    titel: Gehölze und große Gräser düngen
+    gruppe: gehoelz
+    art: Düngen
+    pflanzen: [zypresse, steineiche, steinlinde, oelweide, birne, eisenholz, lagerstroemie, chinaschilf, pennisetum]
+    von: "04-06"
+    bis: "04-30"
+    dauer: 30
+    wie: Organischer Volldünger oder Kompost, einmal im Jahr reicht. Lavendel, Thymian, Salbei, Federgras und Kiefern bekommen nichts, sie wollen es mager.
+  - id: feige_schnitt
+    titel: Feige - Erfrorenes ausschneiden
+    gruppe: obst
+    art: Schnitt
+    pflanzen: [feige]
+    von: "04-12"
+    bis: "05-05"
+    dauer: 20
+    wie: Bis ins grüne Holz zurück, dabei die kleinen Fruchtansätze an den Triebspitzen schonen. Handschuhe an, der Milchsaft reizt die Haut, besonders bei Sonne.
+  - id: topf_langzeitduenger
+    titel: Langzeitdünger in die Töpfe
+    gruppe: topf
+    art: Düngen
+    pflanzen: [olive, eukalyptus, washingtonia, dattelpalme, hanfpalme, oleander, oleander_popcorn, rose_awakening, rose_florentina, kletterhortensie]
+    von: "04-12"
+    bis: "05-05"
+    dauer: 25
+    wie: Einmal aufstreuen und leicht einarbeiten, Menge nach Topfgröße auf der Packung. Frisch umgetopfte Pflanzen sechs Wochen auslassen.
+  - id: kuebel_raus_3
+    titel: Zitrone, Palmen und Palmfarn nach draußen
+    gruppe: topf
+    art: Winterquartier
+    pflanzen: [zitrone, washingtonia, dattelpalme, palmfarn]
+    von: "04-20"
+    bis: "05-15"
+    dauer: 40
+    ausloeser: {naechte_ueber: 5}
+    ort: drinnen
+    setzt: draussen
+    wie: Rund zehn Tage in den Schatten, danach schrittweise in die Sonne.
+
+  # ---------------------------------------------------------------- Mai
+  - id: kraeusel_ausschneiden
+    titel: Pfirsiche - gekräuselte Triebe ausschneiden
+    gruppe: obst
+    art: Pflanzenschutz
+    pflanzen: [p_amsden, p_bonanza, nektarine]
+    von: "05-02"
+    bis: "05-16"
+    dauer: 20
+    wie: Befallene Triebspitzen bis Mitte Mai abschneiden und in den Restmüll. Baum mit Kompost und Wasser stärken, er treibt gesund nach.
+  - id: blaukissen_schnitt
+    titel: Blaukissen nach der Blüte schneiden
+    gruppe: stauden
+    art: Schnitt
+    pflanzen: [blaukissen]
+    von: "05-08"
+    bis: "05-31"
+    dauer: 15
+    wie: Um ein Drittel bis zur Hälfte zurück, dann bleibt das Polster dicht.
+  - id: himbeer_triebe
+    titel: Himbeeren - Neutriebe auslichten und anbinden
+    gruppe: beeren
+    art: Pflege
+    pflanzen: [h_sugana, h_erntesegen, h_regina, h_glen_ample, h_aroma_queen, h_goldkind, h_autumn_bliss]
+    von: "05-10"
+    bis: "05-31"
+    dauer: 40
+    wie: Je Meter 10 bis 12 kräftige Triebe stehen lassen, Ausläufer außerhalb der Reihe ausreißen.
+  - id: reben_ausbrechen
+    titel: Reben ausbrechen
+    gruppe: wein
+    art: Schnitt
+    pflanzen: [w_esther, w_garant, w_nelly, w_muscat, w_bianca, w_osella, w_regent]
+    von: "05-10"
+    bis: "05-31"
+    dauer: 45
+    wie: Doppeltriebe und Austriebe am Stamm mit der Hand wegbrechen, pro Zapfen ein bis zwei Triebe lassen.
+  - id: kiefern_kerzen
+    titel: Bergkiefern - Kerzen einkürzen
+    gruppe: gehoelz
+    art: Schnitt
+    pflanzen: [kiefer_benjamin, kiefer_humpy]
+    von: "05-12"
+    bis: "06-05"
+    dauer: 25
+    wie: Junge Kerzen um die Hälfte abbrechen, solange sie weich sind. Nur nötig, wenn sie kompakter bleiben sollen.
+  - id: kuebel_raus_4
+    titel: Bougainvillea und Limette nach draußen
+    gruppe: topf
+    art: Winterquartier
+    pflanzen: [bougainvillea, limette]
+    von: "05-14"
+    bis: "05-31"
+    dauer: 20
+    ausloeser: {naechte_ueber: 8}
+    ort: drinnen
+    setzt: draussen
+    wie: Erst nach den Eisheiligen, an den wärmsten Platz. Zehn Tage an die Sonne gewöhnen.
+  - id: montana_schnitt
+    titel: Clematis montana nach der Blüte schneiden
+    gruppe: rosen
+    art: Schnitt
+    pflanzen: [clematis_montana]
+    von: "05-25"
+    bis: "06-18"
+    dauer: 30
+    wie: Nur wenn sie zu groß wird. Sie blüht am Vorjahrestrieb, ein Schnitt im Winter kostet die ganze Blüte. Vorher nach Vogelnestern sehen.
+  - id: beeren_nachduengen
+    titel: Beeren nachdüngen
+    gruppe: beeren
+    art: Düngen
+    pflanzen: [b_duke, b_puenktchen, b_reka, h_glen_ample, h_sugana, h_erntesegen, h_regina, h_aroma_queen, h_goldkind, h_autumn_bliss, brombeere]
+    von: "05-25"
+    bis: "06-15"
+    dauer: 25
+    wie: Zweite, kleinere Gabe. Blaubeeren wieder nur mit saurem Dünger, danach ist für sie Schluss.
+
+  # ---------------------------------------------------------------- Juni
+  - id: netze
+    titel: Vogelschutznetze anbringen
+    gruppe: beeren
+    art: Ernte
+    pflanzen: [kirsche, j_jonkheer, j_rovada, b_duke, b_puenktchen, b_reka]
+    von: "06-01"
+    bis: "06-12"
+    dauer: 60
+    wie: Engmaschiges Netz straff spannen und unten schließen, damit sich keine Vögel oder Igel verfangen.
+  - id: apfel_ausduennen
+    titel: Äpfel ausdünnen
+    gruppe: obst
+    art: Pflege
+    pflanzen: [apfel]
+    von: "06-12"
+    bis: "06-30"
+    dauer: 25
+    wie: Nach dem natürlichen Junifall je Büschel nur den schönsten Apfel lassen. Das gibt größere Früchte und hilft gegen den Wechsel von vollen und leeren Jahren.
+  - id: apfelwickler
+    titel: Wellpappe gegen Apfelwickler anlegen
+    gruppe: obst
+    art: Pflanzenschutz
+    pflanzen: [apfel]
+    von: "06-18"
+    bis: "07-05"
+    dauer: 15
+    wie: Einen Ring Wellpappe um den Stamm binden. Alle zwei Wochen abnehmen, die Raupen entfernen und neu anlegen. Wurmige Äpfel vom Boden absammeln.
+  - id: fruechte_ausduennen
+    titel: Pfirsiche, Nektarine, Aprikose ausdünnen
+    gruppe: obst
+    art: Pflege
+    pflanzen: [p_amsden, p_bonanza, nektarine, aprikose]
+    von: "06-01"
+    bis: "06-16"
+    dauer: 30
+    wie: Eine Frucht je Handbreit Trieb lassen. Bei den kleinen Bäumen besonders wichtig, sonst brechen Äste und die Früchte bleiben klein.
+  - id: reben_laub_1
+    titel: Reben - Laubarbeit 1
+    gruppe: wein
+    art: Schnitt
+    pflanzen: [w_esther, w_garant, w_nelly, w_muscat, w_bianca, w_osella, w_regent]
+    von: "06-10"
+    bis: "06-30"
+    dauer: 50
+    wie: Triebe aufbinden und Geiztriebe in der Traubenzone ausbrechen. Nach der Blüte nur eine Traube je Trieb stehen lassen.
+  - id: steppensalbei_schnitt
+    titel: Steppensalbei nach der ersten Blüte schneiden
+    gruppe: stauden
+    art: Schnitt
+    pflanzen: [steppensalbei]
+    von: "06-20"
+    bis: "07-08"
+    dauer: 15
+    wie: Eine Handbreit über dem Boden, dann blüht er im Spätsommer noch einmal.
+  - id: formschnitt
+    titel: Formschnitt Steineiche, Steinlinde, Ölweide
+    gruppe: gehoelz
+    art: Schnitt
+    pflanzen: [steineiche, steinlinde, oelweide]
+    von: "06-20"
+    bis: "07-12"
+    dauer: 60
+    wie: Nur den diesjährigen Zuwachs einkürzen, an einem bedeckten Tag. Vorher nach Vogelnestern sehen.
+  - id: rosen_duengen_2
+    titel: Rosen düngen, letzte Gabe
+    gruppe: rosen
+    art: Düngen
+    pflanzen: [rose_awakening, rose_florentina, rose_ghislaine]
+    von: "06-20"
+    bis: "07-10"
+    dauer: 15
+    wie: Nach dem ersten Flor. Später nicht mehr, sonst reift das Holz vor dem Winter nicht aus.
+  - id: ernte_1
+    titel: "Ernte startet - Sauerkirsche, Johannisbeere 'Jonkheer', Blaubeeren 'Duke' und 'Reka'"
+    gruppe: beeren
+    art: Ernte
+    pflanzen: [kirsche, j_jonkheer, b_duke, b_reka]
+    von: "06-22"
+    bis: "07-03"
+    dauer: 30
+    wie: Blaubeeren nach dem Blauwerden noch rund eine Woche hängen lassen, dann sind sie süß.
+  - id: hitze
+    titel: Hitzetag - Töpfe zusätzlich kontrollieren
+    gruppe: topf
+    art: Gießen
+    pflanzen: [oleander, oleander_popcorn, bougainvillea, eukalyptus, washingtonia, olive, dattelpalme, hanfpalme, zitrone, limette, kletterhortensie, rose_awakening, rose_florentina]
+    von: "05-20"
+    bis: "09-15"
+    dauer: 15
+    ausloeser: {tag_ueber: 30}
+    nur_ausloeser: true
+    ort: draussen
+    gilt: 1
+    pause: 4
+    wie: Morgens oder abends nachsehen, ob die Tropfer reichen. Oleander und Eukalyptus haben am meisten Durst, Oleander darf sogar Wasser im Untersetzer haben.
+
+  # ---------------------------------------------------------------- Juli
+  - id: ernte_2
+    titel: "Ernte startet - Sommerhimbeeren, Johannisbeere 'Rovada', Pfirsich 'Amsden'"
+    gruppe: beeren
+    art: Ernte
+    pflanzen: [h_glen_ample, h_sugana, j_rovada, p_amsden, b_puenktchen]
+    von: "07-05"
+    bis: "07-20"
+    dauer: 30
+    wie: Himbeeren alle zwei bis drei Tage durchpflücken. Die Johannisbeere 'Rovada' hält sich lange am Strauch.
+  - id: thymian_schnitt
+    titel: Thymiane nach der Blüte stutzen
+    gruppe: stauden
+    art: Schnitt
+    pflanzen: [zitronenthymian, thymian_albiflorus, thymian_praecox]
+    von: "07-08"
+    bis: "07-31"
+    dauer: 20
+    wie: Leicht überschneiden, nicht ins kahle Holz.
+  - id: kletterhortensie_schnitt
+    titel: Kletterhortensie nach der Blüte schneiden
+    gruppe: rosen
+    art: Schnitt
+    pflanzen: [kletterhortensie]
+    von: "07-10"
+    bis: "07-31"
+    dauer: 20
+    wie: Verblühtes ab und nur zu lange Triebe einkürzen. Im Kübel den Ballen nie austrocknen lassen.
+  - id: reben_laub_2
+    titel: Reben - Laubarbeit 2
+    gruppe: wein
+    art: Schnitt
+    pflanzen: [w_esther, w_garant, w_nelly, w_muscat, w_bianca, w_osella, w_regent]
+    von: "07-16"
+    bis: "08-07"
+    dauer: 50
+    wie: Ab Mitte Juli lange Triebe über dem Draht kappen, ab Anfang August einzelne Blätter an den Trauben entfernen. Nicht alles auf einmal, sonst gibt es Sonnenbrand.
+  - id: brombeere_sommer
+    titel: Brombeere - Seitentriebe kürzen, neue Ruten anbinden
+    gruppe: beeren
+    art: Schnitt
+    pflanzen: [brombeere]
+    von: "07-12"
+    bis: "08-05"
+    dauer: 25
+    wie: Seitentriebe der neuen Ruten auf 2 bis 3 Blätter kürzen und die Ruten getrennt von den tragenden führen.
+  - id: lavendel_sommer
+    titel: Lavendel nach der Blüte schneiden
+    gruppe: stauden
+    art: Schnitt
+    pflanzen: [lavendel]
+    von: "07-20"
+    bis: "08-12"
+    dauer: 25
+    wie: Blütenstiele und etwa ein Drittel der Triebe ab, im Grünen bleiben.
+  - id: ernte_steinobst
+    titel: Ernte startet - Aprikose, Nektarine, Zwergpfirsich
+    gruppe: obst
+    art: Ernte
+    pflanzen: [aprikose, nektarine, p_bonanza]
+    von: "07-24"
+    bis: "08-07"
+    dauer: 30
+    wie: Reif ist die Frucht, wenn sie auf leichten Druck nachgibt und sich mit einer Drehung löst.
+  - id: apfel_sommerschnitt
+    titel: Apfelbaum - Wasserschosse entfernen
+    gruppe: obst
+    art: Schnitt
+    pflanzen: [apfel]
+    von: "07-20"
+    bis: "08-15"
+    dauer: 25
+    wie: Senkrechte Jungtriebe ausreißen oder glatt abschneiden. Das bremst den starken Wuchs besser als ein Winterschnitt und die Äpfel bekommen Sonne.
+  - id: kirsche_schnitt
+    titel: Sauerkirsche nach der Ernte auslichten
+    gruppe: obst
+    art: Schnitt
+    pflanzen: [kirsche]
+    von: "07-20"
+    bis: "08-10"
+    dauer: 25
+    wie: Lange, kahle Peitschentriebe auf einen jungen Seitentrieb zurück. Bei der Zwergform sparsam bleiben.
+  - id: himbeer_sommer_schnitt
+    titel: Abgetragene Sommerhimbeeren herausschneiden
+    gruppe: beeren
+    art: Schnitt
+    pflanzen: [h_glen_ample, h_sugana]
+    von: "07-25"
+    bis: "08-15"
+    dauer: 30
+    wie: Nur die Ruten, die im Sommer getragen haben, bodennah weg. Die neuen grünen Ruten bleiben stehen.
+
+  # ---------------------------------------------------------------- August
+  - id: ernte_3
+    titel: Ernte startet - Brombeere und Herbsthimbeeren
+    gruppe: beeren
+    art: Ernte
+    pflanzen: [brombeere, h_erntesegen, h_regina, h_aroma_queen, h_goldkind, h_autumn_bliss]
+    von: "08-05"
+    bis: "08-18"
+    dauer: 30
+    wie: Brombeeren erst pflücken, wenn sie sich ohne Zug lösen. Überreife Früchte absammeln, das bremst die Kirschessigfliege.
+  - id: johannisbeeren_schnitt
+    titel: Johannisbeeren nach der Ernte auslichten
+    gruppe: beeren
+    art: Schnitt
+    pflanzen: [j_jonkheer, j_rovada]
+    von: "08-10"
+    bis: "08-31"
+    dauer: 30
+    wie: Die zwei bis drei ältesten, dunklen Triebe bodennah heraus und durch junge ersetzen. Ziel sind 8 bis 12 Triebe je Strauch.
+  - id: steinobst_schnitt
+    titel: Pfirsiche, Nektarine, Aprikose schneiden
+    gruppe: obst
+    art: Schnitt
+    pflanzen: [p_amsden, p_bonanza, nektarine, aprikose]
+    von: "08-20"
+    bis: "09-12"
+    dauer: 55
+    wie: Nach der Ernte bei trockenem Wetter, dann heilen die Wunden gut. Pfirsich und Nektarine tragen am einjährigen Holz, deshalb Abgetragenes auf junge Triebe zurücknehmen. Den Zwergpfirsich 'Bonanza' und die Zwerg-Aprikose 'Compacta' nur auslichten.
+  - id: trauben_schuetzen
+    titel: Trauben vor Wespen und Vögeln schützen
+    gruppe: wein
+    art: Ernte
+    pflanzen: [w_esther, w_garant, w_nelly, w_muscat, w_bianca, w_osella, w_regent]
+    von: "07-28"
+    bis: "08-12"
+    dauer: 40
+    wie: Organzabeutel über die Trauben, sobald sie weich werden, oder ein engmaschiges Netz. Bei der frühen 'Osella' anfangen.
+  - id: ernte_trauben_frueh
+    titel: Ernte startet - Tafeltrauben 'Osella' und 'Königliche Esther'
+    gruppe: wein
+    art: Ernte
+    pflanzen: [w_osella, w_esther]
+    von: "08-14"
+    bis: "08-28"
+    dauer: 20
+    wie: Die beiden frühen blauen Sorten. 'Königliche Esther' zügig ernten, das Erntefenster ist kurz.
+  - id: ernte_apfel
+    titel: Ernte startet - Apfel 'Gravensteiner'
+    gruppe: obst
+    art: Ernte
+    pflanzen: [apfel]
+    von: "08-25"
+    bis: "09-06"
+    dauer: 40
+    wie: Mehrmals durchpflücken, sie reifen nacheinander. Vorsichtig anfassen, die Äpfel sind druckempfindlich und halten nur bis etwa November.
+  - id: zypresse_form
+    titel: Zypresse in Form bringen
+    gruppe: gehoelz
+    art: Schnitt
+    pflanzen: [zypresse]
+    von: "08-12"
+    bis: "08-31"
+    dauer: 20
+    wie: Abstehende Triebe einkürzen oder locker einbinden. Nicht ins braune Holz schneiden.
+  - id: kali
+    titel: Kalium für die Winterhärte
+    gruppe: gehoelz
+    art: Düngen
+    pflanzen: [feige, lagerstroemie, steineiche, steinlinde, oelweide, zypresse, rosmarin, rose_ghislaine]
+    von: "08-20"
+    bis: "09-08"
+    dauer: 20
+    wie: Patentkali oder ein anderer stickstofffreier Kaliumdünger, damit das Holz ausreift. Stickstoff gibt es ab jetzt nirgends mehr.
+
+  # ---------------------------------------------------------------- September
+  - id: ernte_4
+    titel: Ernte startet - Tafeltrauben und Feigen
+    gruppe: wein
+    art: Ernte
+    pflanzen: [w_garant, w_nelly, w_muscat, w_bianca, w_regent, feige]
+    von: "09-01"
+    bis: "09-15"
+    dauer: 30
+    wie: Trauben reifen nicht nach, also probieren. Die Tafeltrauben 'Garant' und 'Muscat bleu' sind ab Anfang September dran, 'Regent' braucht oft bis Ende September. Feigen sind reif, wenn sie weich werden und sich neigen.
+  - id: quartier_vorbereiten
+    titel: Winterquartier vorbereiten
+    gruppe: technik
+    art: Vorbereitung
+    pflanzen: []
+    von: "09-10"
+    bis: "09-25"
+    dauer: 60
+    wie: Garage ausräumen, Fenster putzen, Undichtes abdichten, Temperatursensor aufhängen und den Frostwächter testen. Danach die Plätze festlegen - Zitrone und Palmen ans Fenster, Oleander und Olive dahinter, Limette und Palmfarn ins Haus.
+  - id: giessen_drosseln
+    titel: Kübel - weniger gießen, nicht mehr düngen
+    gruppe: topf
+    art: Gießen
+    pflanzen: [oleander, oleander_popcorn, bougainvillea, eukalyptus, washingtonia, olive, dattelpalme, hanfpalme, zitrone, limette, palmfarn]
+    von: "09-12"
+    bis: "09-30"
+    dauer: 10
+    ort: draussen
+    wie: Kreis Topfpflanzen herunterstellen, damit die Triebe vor dem Winter ausreifen.
+  - id: stauden_teilen
+    titel: Stauden teilen, falls nötig
+    gruppe: stauden
+    art: Pflege
+    pflanzen: [steinaster, zierlauch, avenella]
+    von: "09-15"
+    bis: "10-10"
+    dauer: 40
+    wie: Nur alle drei bis vier Jahre, wenn die Mitte kahl wird.
+  - id: kuebel_rein_1
+    titel: Limette und Bougainvillea ins Winterquartier
+    gruppe: topf
+    art: Winterquartier
+    pflanzen: [limette, bougainvillea]
+    von: "09-15"
+    bis: "10-20"
+    dauer: 30
+    ausloeser: {nacht_unter: 7}
+    ort: draussen
+    setzt: drinnen
+    wie: Die Limette braucht einen hellen Platz im Haus bei 10 bis 15 Grad, eine unbeheizte Garage wird ihr zu kalt. Die Bougainvillea darf in die Garage, solange es dort über 3 Grad bleibt. Dass sie das Laub abwirft, ist normal.
+
+  # ---------------------------------------------------------------- Oktober
+  - id: leimringe
+    titel: Leimringe gegen Frostspanner anlegen
+    gruppe: obst
+    art: Pflanzenschutz
+    pflanzen: [apfel, kirsche]
+    von: "09-25"
+    bis: "10-12"
+    dauer: 20
+    wie: Straff um den Stamm, auch um den Stützpfahl. Im Februar wieder abnehmen, sonst kleben Nützlinge fest.
+  - id: kuebel_putzen
+    titel: Kübel vor dem Einräumen putzen
+    gruppe: topf
+    art: Kontrolle
+    pflanzen: [zitrone, washingtonia, dattelpalme, palmfarn, oleander, oleander_popcorn, olive, eukalyptus]
+    von: "10-01"
+    bis: "10-12"
+    dauer: 40
+    ort: draussen
+    wie: Auf Schildläuse und Spinnmilben prüfen, welkes Laub ab, Erde absammeln. Schnitte müssen vor dem Einräumen trocken sein, sonst droht Grauschimmel.
+  - id: kuebel_rein_2
+    titel: Zitrone, Palmen und Palmfarn ins Winterquartier
+    gruppe: topf
+    art: Winterquartier
+    pflanzen: [zitrone, washingtonia, dattelpalme, palmfarn]
+    von: "10-05"
+    bis: "11-15"
+    dauer: 45
+    ausloeser: {nacht_unter: 2}
+    ort: draussen
+    setzt: drinnen
+    wie: In die Garage direkt ans Fenster, die Zitrone an den hellsten Platz. Der Palmfarn steht bei 10 bis 15 Grad besser, also lieber ins Haus. Töpfe auf Holz oder Styropor stellen, nicht auf den kalten Boden.
+  - id: laub_entfernen
+    titel: Laub unter Rosen, Reben und Obstbäumen entfernen
+    gruppe: technik
+    art: Pflanzenschutz
+    pflanzen: [rose_awakening, rose_florentina, rose_ghislaine, w_esther, w_garant, w_nelly, w_muscat, w_bianca, w_osella, w_regent, p_amsden, p_bonanza, nektarine, apfel, kirsche]
+    von: "10-20"
+    bis: "11-15"
+    dauer: 45
+    wie: Pilzsporen überwintern im Falllaub. Dieses Laub in den Restmüll, gesundes Laub als Winterschutz verwenden.
+  - id: bewaesserung_winterfest
+    titel: Bewässerung winterfest machen
+    gruppe: technik
+    art: Winterschutz
+    pflanzen: []
+    von: "10-15"
+    bis: "11-15"
+    dauer: 75
+    ausloeser: {nacht_unter: 1}
+    wie: Pumpen aus Fässern und IBC holen, Ventile und Schläuche entleeren, Außenhahn absperren. Fässer nicht randvoll stehen lassen.
+  - id: graeser_binden
+    titel: Gräser zusammenbinden
+    gruppe: stauden
+    art: Winterschutz
+    pflanzen: [chinaschilf, pennisetum]
+    von: "10-25"
+    bis: "11-15"
+    dauer: 20
+    wie: Schopfartig binden, nicht abschneiden. Das schützt das Herz vor Nässe.
+
+  # ---------------------------------------------------------------- November
+  - id: kuebel_rein_3
+    titel: Oleander und Olive ins Winterquartier
+    gruppe: topf
+    art: Winterquartier
+    pflanzen: [oleander, oleander_popcorn, olive]
+    von: "10-25"
+    bis: "12-05"
+    dauer: 40
+    ausloeser: {nacht_unter: -3}
+    ort: draussen
+    setzt: drinnen
+    wie: So spät wie möglich, das härtet ab. Die kühle, helle Garage ist für beide ideal. Bei mildem Wetter lüften. Beim Oleander Handschuhe tragen.
+  - id: toepfe_einpacken
+    titel: Töpfe draußen einpacken
+    gruppe: topf
+    art: Winterschutz
+    pflanzen: [hanfpalme, eukalyptus, rose_awakening, rose_florentina, kletterhortensie]
+    von: "11-02"
+    bis: "11-25"
+    dauer: 60
+    ausloeser: {nacht_unter: -2}
+    ort: draussen
+    wie: Auf Holz oder Styropor stellen, Topf mit Jute oder Noppenfolie umwickeln, an die Hauswand rücken. Der Ballen erfriert vor den Blättern.
+  - id: rose_haeufeln
+    titel: Strauchrose 'Ghislaine' anhäufeln
+    gruppe: rosen
+    art: Winterschutz
+    pflanzen: [rose_ghislaine]
+    von: "11-08"
+    bis: "11-30"
+    dauer: 15
+    wie: 15 bis 20 cm Erde oder Kompost um die Basis, die Veredelungsstelle muss bedeckt sein.
+  - id: winterschutz_beet
+    titel: Winterschutz im Beet anbringen
+    gruppe: gehoelz
+    art: Winterschutz
+    pflanzen: [feige, lagerstroemie, rosmarin, zypresse, steinlinde]
+    von: "11-08"
+    bis: "11-30"
+    dauer: 60
+    ausloeser: {nacht_unter: -5}
+    wie: Wurzelbereich dick mit Laub oder Reisig abdecken, junge Pflanzen locker mit atmungsaktivem Vlies umhüllen. Keine Folie.
+  - id: immergruene_waessern
+    titel: Immergrüne vor dem Frost durchdringend wässern
+    gruppe: gehoelz
+    art: Gießen
+    pflanzen: [zypresse, steineiche, steinlinde, oelweide, kiefer_benjamin, kiefer_humpy, rosmarin]
+    von: "11-10"
+    bis: "11-28"
+    dauer: 30
+    bedingung: {frostfrei: true}
+    wie: Ein letztes Mal kräftig, falls der Herbst trocken war.
+  - id: staemme_kalken
+    titel: Obststämme kalken
+    gruppe: obst
+    art: Winterschutz
+    pflanzen: [kirsche, p_amsden, p_bonanza, aprikose, nektarine, apfel]
+    von: "11-15"
+    bis: "12-12"
+    dauer: 30
+    bedingung: {frostfrei: true}
+    wie: Weißanstrich verhindert Frostrisse durch Wintersonne. Trockener Tag über 5 Grad.
+  - id: kuebel_rein_4
+    titel: Eukalyptus und Hanfpalme geschützt stellen
+    gruppe: topf
+    art: Winterquartier
+    pflanzen: [eukalyptus, hanfpalme]
+    von: "11-15"
+    bis: "02-28"
+    dauer: 30
+    ausloeser: {nacht_unter: -6}
+    nur_ausloeser: true
+    ort: draussen
+    setzt: drinnen
+    gilt: 7
+    pause: 3
+    wie: In die Garage, bis die kalte Phase vorbei ist. Bleibt der Winter mild, dürfen beide draußen bleiben.
+
+  # ---------------------------------------------------------------- Dezember
+  - id: quartier_kalt
+    titel: Winterquartier wird zu kalt
+    gruppe: topf
+    art: Winterschutz
+    pflanzen: [oleander, oleander_popcorn, bougainvillea, eukalyptus, washingtonia, olive, dattelpalme, hanfpalme, zitrone, limette, palmfarn]
+    von: "10-01"
+    bis: "04-30"
+    dauer: 20
+    ausloeser: {quartier_unter: -5}
+    nur_ausloeser: true
+    ort: drinnen
+    gilt: 1
+    pause: 1
+    wie: Frostwächter einschalten oder die genannten Pflanzen über Nacht ins Haus holen. Vlies überwerfen, Töpfe vom Boden und von der Außenwand weg.
+  - id: quartier_warm
+    titel: Winterquartier lüften
+    gruppe: topf
+    art: Kontrolle
+    pflanzen: [oleander, oleander_popcorn, bougainvillea, eukalyptus, washingtonia, olive, dattelpalme, hanfpalme, zitrone, palmfarn]
+    von: "12-01"
+    bis: "04-30"
+    dauer: 5
+    ausloeser: {quartier_ueber: 15}
+    nur_ausloeser: true
+    ort: drinnen
+    gilt: 1
+    pause: 5
+    wie: Hinter Glas wird es an sonnigen Tagen schnell warm, dann treiben die Pflanzen zu früh aus. Mittags Fenster oder Tor öffnen, abends wieder schließen.
+  - id: strenger_frost
+    titel: Strenger Frost - doppelt einpacken
+    gruppe: gehoelz
+    art: Winterschutz
+    pflanzen: [feige, lagerstroemie, rosmarin, zypresse, steinlinde, steineiche, oelweide, kletterhortensie, rose_awakening, rose_florentina]
+    von: "12-01"
+    bis: "02-28"
+    dauer: 30
+    ausloeser: {nacht_unter: -8}
+    nur_ausloeser: true
+    gilt: 4
+    pause: 10
+    wie: Zweite Lage Vlies, Immergrüne vor der Morgensonne schattieren. Nach der Kältephase wieder lüften.
+  - id: rueckblick
+    titel: Plan fürs nächste Jahr anpassen
+    gruppe: technik
+    art: Vorbereitung
+    pflanzen: []
+    von: "12-10"
+    bis: "12-28"
+    dauer: 30
+    wie: Was kam zu früh oder zu spät? Zeitfenster, Schwellen und neue Pflanzen eintragen.

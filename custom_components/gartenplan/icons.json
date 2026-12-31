@@ -1,0 +1,9 @@
+{
+  "entity": {
+    "binary_sensor": { "quartier_kalt": { "default": "mdi:snowflake-check", "state": { "on": "mdi:snowflake-alert" } } },
+    "calendar": { "kalender": { "default": "mdi:calendar-text" } },
+    "sensor": { "faellig": { "default": "mdi:sprout" }, "naechste": { "default": "mdi:calendar-arrow-right" } },
+    "switch": { "topf": { "default": "mdi:flower-outline", "state": { "on": "mdi:home-thermometer-outline" } } },
+    "todo": { "aufgaben": { "default": "mdi:sprout" } }
+  }
+}

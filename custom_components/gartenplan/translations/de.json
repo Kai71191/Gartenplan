@@ -1,0 +1,140 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Der Gartenplan ist schon eingerichtet."
+    },
+    "step": {
+      "user": {
+        "title": "Gartenplan einrichten",
+        "description": "Alle Felder lassen sich später über das Zahnrad ändern. Ohne Außensensor und Wetter kommen Frostaufgaben nur zum spätesten Datum.",
+        "data": {
+          "aussensensor": "Außentemperatur",
+          "wetter": "Wetter für die Vorhersage",
+          "quartiersensor": "Temperatur im Winterquartier",
+          "ziele": "Push an",
+          "push_uhrzeit": "Uhrzeit der Erinnerung"
+        },
+        "data_description": {
+          "wetter": "Warnt bis zu zwei Nächte vor dem Frost.",
+          "quartiersensor": "Sensor in Garage oder Nebengebäude. Damit kommt eine Warnung, wenn es den Töpfen dort zu kalt wird.",
+          "ziele": "Ohne Auswahl erscheint die Erinnerung in Home Assistant."
+        }
+      },
+      "toepfe": {
+        "title": "Was steht gerade drinnen?",
+        "description": "Wähle die Töpfe, die jetzt im Winterquartier oder im Haus stehen. Danach stellt sich das beim Abhaken von selbst um.",
+        "data": {
+          "start_drinnen": "Drinnen"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gartenplan",
+        "description": "Pflanzen und Aufgaben änderst du in der Seitenleiste unter „Gartenplan“.",
+        "menu_options": {
+          "temperatur": "Temperatur und Wetter",
+          "erinnerung": "Erinnerung",
+          "verteilung": "Verteilung der Aufgaben",
+          "anzeige": "Anzeige"
+        }
+      },
+      "temperatur": {
+        "title": "Temperatur und Wetter",
+        "data": {
+          "aussensensor": "Außentemperatur",
+          "wetter": "Wetter für die Vorhersage",
+          "quartiersensor": "Temperatur im Winterquartier"
+        },
+        "data_description": {
+          "wetter": "Warnt bis zu zwei Nächte vor dem Frost.",
+          "quartiersensor": "Sensor in Garage oder Nebengebäude. Damit kommt eine Warnung, wenn es den Töpfen dort zu kalt wird."
+        }
+      },
+      "erinnerung": {
+        "title": "Erinnerung",
+        "data": {
+          "ziele": "Push an",
+          "push_uhrzeit": "Uhrzeit",
+          "erinnern_tage": "Offenes erneut melden nach",
+          "test": "Testnachricht senden"
+        },
+        "data_description": {
+          "ziele": "Ohne Auswahl erscheint die Erinnerung in Home Assistant.",
+          "push_uhrzeit": "Frostwarnungen kommen zusätzlich sofort, zwischen dieser Uhrzeit und 22 Uhr.",
+          "erinnern_tage": "0 meldet jede Aufgabe nur einmal."
+        }
+      },
+      "verteilung": {
+        "title": "Verteilung der Aufgaben",
+        "description": "Beim Speichern werden alle künftigen Termine neu verteilt, außer von Hand verschobene.",
+        "data": {
+          "max_pro_tag": "Höchstens Aufgaben pro Tag",
+          "max_minuten_werktag": "Höchstens Minuten an Werktagen",
+          "ruhetage": "Freie Tage",
+          "feiertage_frei": "Feiertage frei halten"
+        },
+        "data_description": {
+          "max_minuten_werktag": "Am Wochenende gilt das Zweieinhalbfache.",
+          "max_pro_tag": "Nur wenn ein Zeitfenster schon voll ist, wird es ausnahmsweise eine mehr."
+        }
+      },
+      "anzeige": {
+        "title": "Anzeige",
+        "data": {
+          "vorschau_tage": "Vorschau in der To-do-Liste",
+          "seitenleiste": "In der Seitenleiste zeigen"
+        },
+        "data_description": {
+          "vorschau_tage": "0 zeigt nur, was heute fällig oder überfällig ist."
+        }
+      }
+    }
+  },
+  "selector": {
+    "wochentag": {
+      "options": {
+        "0": "Montag",
+        "1": "Dienstag",
+        "2": "Mittwoch",
+        "3": "Donnerstag",
+        "4": "Freitag",
+        "5": "Samstag",
+        "6": "Sonntag"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "quartier_kalt": {
+        "name": "Winterquartier zu kalt"
+      }
+    },
+    "calendar": {
+      "kalender": {
+        "name": "Kalender"
+      }
+    },
+    "sensor": {
+      "faellig": {
+        "name": "Fällige Aufgaben",
+        "unit_of_measurement": "Aufgaben"
+      },
+      "naechste": {
+        "name": "Nächste Aufgabe"
+      }
+    },
+    "switch": {
+      "topf": {
+        "name": "{pflanze} im Winterquartier"
+      }
+    },
+    "todo": {
+      "aufgaben": {
+        "name": "Aufgaben"
+      }
+    }
+  }
+}
